@@ -1,36 +1,158 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 📚 APLIKASI AKADEMIK TUGAS BACKEND
+### Integrasi Next.js (App Router), Tailwind CSS v4, Firebase (Auth & Firestore) & JWT API Auth
 
-## Getting Started
+Proyek ini dikembangkan khusus untuk memenuhi kriteria tugas akademik pengembangan web *Full-Stack* modern yang aman, dinamis, dan terstruktur.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 📂 1. STRUKTUR FILE PROYEK & PENJELASAN
+Berikut adalah daftar file yang telah dibuat dan diperbaiki beserta penjelasan fungsinya untuk keperluan laporan tugas akademik:
+
+### A. Konfigurasi & Lingkungan
+* **`c:\backend\tugas-backend\.env.local`**
+  * *Fungsi:* Menyimpan kredensial API Firebase (`NEXT_PUBLIC_FIREBASE_*`) dan kunci rahasia JWT (`JWT_SECRET`) secara aman agar tidak ter-expose di source code publik.
+* **`c:\backend\tugas-backend\src\lib\firebase.js`**
+  * *Fungsi:* Menginisialisasi koneksi SDK Firebase. Mengekspor instance `auth` (untuk otentikasi) dan `db` (untuk Firestore Database) secara global menggunakan proteksi pencegahan inisialisasi ganda (*hot reload safety*).
+
+### B. State Management & Keamanan Halaman
+* **`c:\backend\tugas-backend\src\context\AuthContext.js`**
+  * *Fungsi:* React Context Global untuk mengelola status login user secara real-time (`onAuthStateChanged` Firebase Auth). Menyediakan data pengguna (`user`), status memuat (`loading`), dan metode `logout` ke seluruh komponen anak.
+* **`c:\backend\tugas-backend\src\components\ProtectedRoute.js`**
+  * *Fungsi:* Komponen pelindung rute (*Route Guard*) di sisi klien. Jika pengguna belum login mencoba mengakses Dashboard privat, sistem akan langsung me-redirect pengguna ke halaman `/login`.
+
+### C. Halaman Antarmuka (Web UI)
+* **`c:\backend\tugas-backend\src\app\layout.js`**
+  * *Fungsi:* Root layout utama yang menyetel optimasi font Google Geist dan membungkus seluruh aplikasi dengan `<AuthProvider>` agar state login dapat diakses di semua halaman.
+* **`c:\backend\tugas-backend\src\app\page.js`**
+  * *Fungsi:* Landing page interaktif yang secara otomatis mendeteksi status login pengguna. Jika terdeteksi sudah login, halaman ini akan otomatis mengalihkan pengguna ke `/dashboard`.
+* **`c:\backend\tugas-backend\src\app\login\page.js`**
+  * *Fungsi:* Halaman login modern dengan UI *glassmorphism*. Terhubung dengan Firebase `signInWithEmailAndPassword` dan dilengkapi error handling interaktif berbahasa Indonesia.
+* **`c:\backend\tugas-backend\src\app\register\page.js`**
+  * *Fungsi:* Halaman pendaftaran akun baru menggunakan Firebase `createUserWithEmailAndPassword` serta fitur pembaruan profil nama pengguna (`updateProfile`).
+* **`c:\backend\tugas-backend\src\app\dashboard\page.js`**
+  * *Fungsi:* Halaman utama CRUD yang terintegrasi dengan Firebase Firestore. Menyediakan form tambah data, tabel tampil data dinamis dengan timestamp, tombol edit, dan modal konfirmasi hapus data.
+
+### D. RESTful API Endpoint (Backend Router)
+* **`c:\backend\tugas-backend\src\app\api\login\route.js`**
+  * *Fungsi:* API Route Handler untuk penukaran kredensial dengan token JWT. Mendukung login menggunakan **Akun Web Asli** yang terdaftar di Firebase Auth (melalui `signInWithEmailAndPassword` di server) **DAN** akun khusus Dosen (`dosen@tugas.com`) sebagai *fallback*.
+* **`c:\backend\tugas-backend\src\app\api\data\route.js`**
+  * *Fungsi:* API Route Handler terproteksi JWT. Hanya menyajikan data nyata dari koleksi database Firestore `data_tugas` apabila dikirimi header `Authorization: Bearer <token_jwt>` yang valid.
+
+---
+
+## 🌐 2. PANDUAN PENGUJIAN DI APLIKASI WEB
+Ikuti langkah-langkah di bawah ini untuk menguji fungsionalitas antarmuka web:
+
+1. **Jalankan Proyek**:
+   Akses terminal di folder proyek dan ketik: `npm run dev`
+2. **Pendaftaran Akun Baru (Register)**:
+   * Buka browser dan akses `http://localhost:3000/register`.
+   * Masukkan **Nama Lengkap**, **Email**, **Password** (min. 6 karakter), dan **Konfirmasi Password**.
+   * Klik tombol **Daftar**. Sistem akan memproses pendaftaran dan mengalihkan Anda ke halaman login secara otomatis jika sukses.
+3. **Autentikasi Pengguna (Login)**:
+   * Pada halaman `http://localhost:3000/login`, masukkan email dan password yang baru saja Anda daftarkan di atas.
+   * Klik **Masuk**. Setelah otentikasi berhasil, Anda akan dialihkan ke **Dashboard**.
+4. **Manajemen Data (CRUD Firestore)**:
+   * **CREATE (Tambah Data):** Pada formulir "Tambah Data Baru", ketik Nama Tugas dan Deskripsi Tugas, lalu klik **Simpan Data**. Data akan ditambahkan ke database Firestore dan langsung tampil di tabel bawah secara instan.
+   * **READ (Membaca Data):** Tabel akan menampilkan nomor, nama tugas, deskripsi tugas, dan waktu pembuatan (*timestamp*) yang diambil langsung dari Firestore.
+   * **UPDATE (Mengubah Data):** Klik tombol **Edit** (ikon biru) pada baris data. Formulir atas akan berubah menjadi mode edit. Ubah isi data sesuai keinginan, lalu klik **Perbarui Data**.
+   * **DELETE (Menghapus Data):** Klik tombol **Hapus** (ikon merah) pada baris data. Sebuah modal konfirmasi akan muncul. Klik **Hapus** untuk menghapus data secara permanen dari Firestore.
+5. **Keluar Sistem (Logout)**:
+   * Klik tombol **Keluar** pada pojok kanan atas Navbar untuk menghancurkan sesi otentikasi. Anda akan dikembalikan ke halaman login.
+
+---
+
+## 🚀 3. PANDUAN PENGUJIAN RESTful API DI POSTMAN
+Gunakan Postman untuk memvalidasi keamanan endpoint API berbasis JWT yang sudah dinonaktifkan dari sesi web biasa:
+
+### Langkah A: Mendapatkan Token JWT (Login API)
+1. Buka Postman dan buat Request baru.
+2. Atur Method menjadi `POST` dan masukkan URL: `http://localhost:3000/api/login`
+3. Klik tab **Headers** dan pastikan ada key: `Content-Type: application/json`
+4. Klik tab **Body**, pilih **raw**, pilih format **JSON**, lalu masukkan data login.
+
+👉 **Pilihan 1: Menguji dengan Akun Web Asli Anda (Terintegrasi Firebase Auth)**
+```json
+{
+  "email": "email_anda_yang_dibuat_di_web@example.com",
+  "password": "password_anda"
+}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+👉 **Pilihan 2: Menguji dengan Akun Penguji/Dosen (Fallback)**
+```json
+{
+  "email": "dosen@tugas.com",
+  "password": "password123"
+}
+```
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+5. Klik **Send**. Anda akan menerima respon sukses `200 OK` yang berisi token JWT:
+   ```json
+   {
+     "success": true,
+     "message": "Otentikasi berhasil! Gunakan token ini untuk mengakses endpoint terproteksi.",
+     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+     "expiresIn": "1h",
+     "user": { ... }
+   }
+   ```
+6. **Salin** string `"token"` tersebut (tanpa tanda kutip).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Langkah B: Mengambil Data dengan Token Terproteksi (GET Data API)
+1. Buat Request baru di Postman.
+2. Atur Method menjadi `GET` dan masukkan URL: `http://localhost:3000/api/data`
+3. Klik tab **Headers** dan tambahkan header baru:
+   * **Key:** `Authorization`
+   * **Value:** `Bearer <PASTE_TOKEN_JWT_YANG_TADI_DISALIN>`
+   *(Contoh Value: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`)*
+4. Klik **Send**.
+5. Jika token valid, Anda akan menerima status `200 OK` yang berisi data tugas asli dari Firebase Firestore.
+6. **Uji Keamanan (Eror Skenario):**
+   * Cobalah hapus satu karakter di token JWT pada header lalu klik **Send** -> Respon akan menolak dengan status `401 Unauthorized` ("Token tidak valid").
+   * Cobalah panggil tanpa menyertakan header `Authorization` -> Respon akan menolak dengan status `401 Unauthorized` ("Token tidak ditemukan").
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 📚 4. LANDASAN TEORI: MENGAPA MENGGUNAKAN JWT?
+*(Sangat berguna untuk disalin langsung ke Bab II atau Bab III Laporan Tugas Akademik Anda)*
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Arsitektur Tanpa State (Stateless)**:
+   Sistem JWT tidak menyimpan informasi sesi (*session*) pengguna di memori server. Hal ini berbeda dengan sistem cookie-session tradisional yang memakan RAM server. Seluruh informasi penting (*payload*) disimpan langsung di sisi klien dalam bentuk token terenkripsi.
+2. **Kinerja & Skalabilitas Tinggi (Scalability)**:
+   Karena bersifat *stateless*, server Next.js tidak perlu melakukan pencarian basis data (*database lookup*) yang berulang-ulang untuk memverifikasi identitas user pada setiap request API. Cukup memverifikasi integritas tanda tangan kriptografi token secara instan di CPU, sehingga menghemat sumber daya sistem secara signifikan.
+3. **Keamanan Integritas Data (Tanda Tangan Kriptografi)**:
+   Setiap token JWT ditandatangani secara kriptografis menggunakan algoritma HMAC-SHA256 dengan kunci rahasia server (`JWT_SECRET`). Apabila ada pihak ketiga yang mencoba memanipulasi isi *payload* (seperti mengubah *role* pengguna menjadi administrator), server akan mendeteksi ketidakcocokan tanda tangan saat verifikasi dan menolak request tersebut secara otomatis.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🌐 5. PANDUAN DEPLOYMENT KE FIREBASE HOSTING
+Ikuti langkah-langkah di bawah ini untuk meng-hosting proyek Next.js Anda secara online di Firebase Hosting agar dosen Anda dapat mengaksesnya lewat internet:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Instal Firebase Tools secara Global**:
+   `npm install -g firebase-tools`
+2. **Login ke Firebase CLI**:
+   `firebase login`
+3. **Inisialisasi Proyek**:
+   `firebase init`
+   * Pilih `Hosting: Configure files for Firebase Hosting...` (Tekan Spasi lalu Enter).
+   * Pilih `Use an existing project` lalu pilih ID proyek Anda: `backend-34358`.
+   * **What do you want to use as your public directory?** Ketik `out`
+   * **Configure as a single-page app (rewrite all urls to /index.html)?** Ketik `y`
+   * **Set up automatic builds and deploys with GitHub?** Ketik `n`
+4. **Aktifkan Output Ekspor Statis Next.js**:
+   Buka file `next.config.mjs` dan ubah isinya menjadi:
+   ```javascript
+   /** @type {import('next').NextConfig} */
+   const nextConfig = {
+     output: 'export',
+     images: { unoptimized: true }
+   };
+   export default nextConfig;
+   ```
+5. **Kompilasi & Build Aplikasi**:
+   Jalankan kompilasi Next.js untuk menghasilkan folder statis `/out`:
+   `npm run build`
+6. **Publikasikan / Deploy**:
+   `firebase deploy`
+   *Firebase akan memberikan tautan publik online Anda, contoh:* **`https://backend-34358.web.app`**
