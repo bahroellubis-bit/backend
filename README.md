@@ -142,64 +142,9 @@ Gunakan Postman untuk memvalidasi keamanan endpoint API berbasis JWT yang sudah 
 
 ---
 
-## 🛠️ 5. LANGKAH-LANGKAH PEMBUATAN APLIKASI (METODOLOGI SDLC)
-*(Gunakan bab ini untuk mengisi bagian **"Metodologi Penelitian"** atau **"Implementasi Proyek"** di Bab III Laporan Tugas Akhir/Tugas Kuliah Anda)*
-
-Proyek ini dibangun melalui 10 tahapan sistematis untuk menjamin keamanan, efisiensi kode, dan integrasi mulus antara backend (Firebase) dan frontend (Next.js):
-
-### Langkah 1: Inisialisasi Proyek Next.js
-Membuat fondasi aplikasi Next.js berbasis React menggunakan terminal:
-```bash
-npx create-next-app@latest tugas-backend
-```
-*   Opsi yang dipilih: `src/ directory` aktif, `App Router` aktif, dan menggunakan `Tailwind CSS`.
-
-### Langkah 2: Instalasi Dependensi Eksternal
-Menginstal dua pustaka utama: `firebase` (untuk integrasi database & otentikasi) dan `jsonwebtoken` (untuk pengamanan RESTful API).
-```bash
-npm install firebase jsonwebtoken
-```
-
-### Langkah 3: Konfigurasi Keamanan Lingkungan (.env.local)
-Membuat file `.env.local` untuk menyimpan API Key Firebase dan `JWT_SECRET` agar tidak bocor secara hardcode di repositori git publik.
-
-### Langkah 4: Inisialisasi SDK Firebase (src/lib/firebase.js)
-Membuat file konfigurasi pusat untuk menginisialisasi Firebase Auth (`getAuth`) dan Cloud Firestore Database (`getFirestore`) dengan mekanisme pencegahan inisialisasi ganda saat *hot reload* di mode pengembangan.
-
-### Langkah 5: Pembuatan Manajemen State Global (src/context/AuthContext.js)
-Menerapkan React Context API untuk memantau status login pengguna secara *real-time* menggunakan fungsi penangkap *state* bawaan Firebase `onAuthStateChanged`. State global ini mendistribusikan data pengguna aktif ke seluruh halaman aplikasi.
-
-### Langkah 6: Pembuatan Pelindung Rute / Route Guard (src/components/ProtectedRoute.js)
-Membuat komponen *Higher-Order* yang membatasi hak akses halaman. Jika pengguna belum login mencoba mengakses `/dashboard`, sistem secara paksa me-redirect pengguna ke halaman `/login`.
-
-### Langkah 7: Perancangan Antarmuka UI Modern (HTML & Tailwind CSS)
-*   **Landing Page (`src/app/page.js`):** Desain visual menyambut pengguna dengan dekorasi animasi gradasi warna ungu-biru.
-*   **Login & Register (`src/app/login` & `src/app/register`):** Menerapkan desain *Glassmorphism* modern dengan efek kabur latar belakang (`backdrop-blur`) dan input form yang dilengkapi ikon responsif.
-*   **Dashboard CRUD (`src/app/dashboard`):** Membuat tata letak navigasi *sticky*, form input dinamis, tabel data yang terintegrasi, dan modal konfirmasi untuk menghapus data.
-
-### Langkah 8: Pemrograman Logika CRUD Firestore
-Mengintegrasikan modul-modul Firestore di halaman Dashboard untuk berinteraksi dengan database *no-SQL* Cloud Firestore di collection `"data_tugas"`:
-*   **Create:** `addDoc()` menyisipkan data beserta *serverTimestamp()* dan *userId*.
-*   **Read:** `getDocs()`, `query()`, dan `orderBy()` menarik data terbaru.
-*   **Update:** `updateDoc()` memperbarui isi dokumen spesifik berdasarkan *id*.
-*   **Delete:** `deleteDoc()` menghapus data secara permanen.
-
-### Langkah 9: Pemrograman RESTful API & Keamanan JWT
-*   **Sign-in API (`src/app/api/login`):** Membuat endpoint POST yang memverifikasi kredensial. Jika data cocok dengan akun dosen atau akun web asli (diverifikasi via Firebase server-side), JWT ditandatangani menggunakan kunci rahasia dan dikembalikan ke klien.
-*   **Protected Data API (`src/app/api/data`):** Membuat endpoint GET terproteksi yang memotong String Header `Bearer <token>`, memvalidasi keaslian tanda tangan token JWT menggunakan `jwt.verify()`, lalu mengembalikan data terenkripsi dari Firestore.
-
-### Langkah 10: Hosting dan Deployment ke Vercel (Produksi)
-1. Menghubungkan repositori lokal ke akun GitHub.
-2. Melakukan commit dan push repositori ke GitHub.
-3. Menghubungkan repositori GitHub ke akun Vercel Dashboard.
-4. Mengonfigurasi seluruh variabel lingkungan (Environment Variables) di Vercel Settings.
-5. Vercel secara otomatis melakukan kompilasi (*build*) dan mempublikasikan aplikasi secara global ke URL aktif: **`https://backend-chi-three-41.vercel.app/`**.
-
 ---
 
-## 🌐 6. PANDUAN ALTERNATIF: DEPLOYMENT KE FIREBASE HOSTING
-*(Gunakan bab ini jika dosen Anda secara khusus mewajibkan deployment via Firebase Hosting murni)*
-
+## 🌐 5. PANDUAN DEPLOYMENT KE FIREBASE HOSTING
 Ikuti langkah-langkah di bawah ini untuk meng-hosting proyek Next.js Anda secara online di Firebase Hosting agar dosen Anda dapat mengaksesnya lewat internet:
 
 1. **Instal Firebase Tools secara Global**:
