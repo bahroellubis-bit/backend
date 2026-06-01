@@ -63,11 +63,23 @@ Ikuti langkah-langkah di bawah ini untuk menguji fungsionalitas antarmuka web:
 ---
 
 ## 🚀 3. PANDUAN PENGUJIAN RESTful API DI POSTMAN
-Gunakan Postman untuk memvalidasi keamanan endpoint API berbasis JWT yang sudah dinonaktifkan dari sesi web biasa:
+Gunakan Postman untuk memvalidasi keamanan endpoint API berbasis JWT yang sudah didelegasikan dari sesi web biasa:
+
+> [!TIP]
+> **PENGUJIAN PRODUKSI (VERCEL ONLINE)**
+> Karena proyek ini sudah di-hosting di **Vercel**, Pak Joko (Dosen) dapat menguji endpoint API secara langsung tanpa perlu menjalankan server lokal.
+> Gunakan domain Vercel Anda yang aktif untuk pengujian langsung:
+> 
+> *   **Login API:** `https://backend-chi-three-41.vercel.app/api/login`
+> *   **GET Data API:** `https://backend-chi-three-41.vercel.app/api/data`
+
+---
 
 ### Langkah A: Mendapatkan Token JWT (Login API)
 1. Buka Postman dan buat Request baru.
-2. Atur Method menjadi `POST` dan masukkan URL: `http://localhost:3000/api/login`
+2. Atur Method menjadi `POST` dan masukkan URL:
+   * **Lokal:** `http://localhost:3000/api/login`
+   * **Online (Vercel):** `https://backend-chi-three-41.vercel.app/api/login`
 3. Klik tab **Headers** dan pastikan ada key: `Content-Type: application/json`
 4. Klik tab **Body**, pilih **raw**, pilih format **JSON**, lalu masukkan data login.
 
@@ -99,15 +111,19 @@ Gunakan Postman untuk memvalidasi keamanan endpoint API berbasis JWT yang sudah 
    ```
 6. **Salin** string `"token"` tersebut (tanpa tanda kutip).
 
+---
+
 ### Langkah B: Mengambil Data dengan Token Terproteksi (GET Data API)
-1. Buat Request baru di Postman.
-2. Atur Method menjadi `GET` dan masukkan URL: `http://localhost:3000/api/data`
+1. Buka Postman dan buat Request baru.
+2. Atur Method menjadi `GET` dan masukkan URL:
+   * **Lokal:** `http://localhost:3000/api/data`
+   * **Online (Vercel):** `https://backend-chi-three-41.vercel.app/api/data`
 3. Klik tab **Headers** dan tambahkan header baru:
    * **Key:** `Authorization`
    * **Value:** `Bearer <PASTE_TOKEN_JWT_YANG_TADI_DISALIN>`
    *(Contoh Value: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...`)*
 4. Klik **Send**.
-5. Jika token valid, Anda akan menerima status `200 OK` yang berisi data tugas asli dari Firebase Firestore.
+5. Jika token valid, Anda akan menerima status `200 OK` yang berisi data tugas asli dari Firebase Firestore secara dinamis dari server internet.
 6. **Uji Keamanan (Eror Skenario):**
    * Cobalah hapus satu karakter di token JWT pada header lalu klik **Send** -> Respon akan menolak dengan status `401 Unauthorized` ("Token tidak valid").
    * Cobalah panggil tanpa menyertakan header `Authorization` -> Respon akan menolak dengan status `401 Unauthorized` ("Token tidak ditemukan").
